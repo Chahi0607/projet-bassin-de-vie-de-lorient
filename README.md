@@ -1,16 +1,16 @@
 # Base de prospection scorée : PME du bassin de vie de Lorient
 
 Projet de data analyse réalisé dans le cadre de mon Mastère Big Data (MyDigitalSchool).
-Objectif : aider une équipe commerciale à **évaluer le potentiel « Pros » sur Lorient** et à produire
-un **fichier de prospection scoré** à partir de données publiques (INSEE, SIRENE).
+Contexte de l'exercice : une **agence d'assurance** devait ouvrir à Lorient. L'objectif était d'aider l'équipe commerciale à
+**évaluer le potentiel « Pros » autour de l'agence** et à produire un **fichier de prospection scoré** à partir de données publiques (INSEE, SIRENE).
 
 > Ce dépôt reproduit en Python la démarche que j'avais d'abord réalisée avec Power Query, Géoptis et Excel.
-> Les résultats chiffrés dépendent des fichiers SIRENE téléchargés à la date d'exécution.
+> Les résultats chiffrés dépendent des fichiers SIRENE téléchargés à la date d'exécution : ils diffèrent légèrement de ceux de mon rapport initial, car la base SIRENE est mise à jour chaque mois.
 
 ## Problématique
 
 Comment repérer, parmi toutes les entreprises d'un territoire, celles qu'il est le plus pertinent de
-démarcher en priorité pour une agence ?
+démarcher en priorité pour une nouvelle agence d'assurance ?
 
 ## Données (toutes publiques)
 
@@ -43,8 +43,8 @@ pip install -r requirements.txt
 jupyter notebook prospection_lorient.ipynb
 ```
 
-1. Télécharge `StockEtablissement_utf8.csv` et `StockUniteLegale_utf8.csv` (SIRENE) et le fichier Excel des bassins de vie (INSEE).
-2. Place-les dans le dossier `data/`.
+1. Télécharge (voir `data/LISEZMOI.txt`) `StockEtablissement_utf8.csv` et `StockUniteLegale_utf8.csv` (SIRENE) et le fichier Excel des bassins de vie (INSEE).
+2. Place-les dans le dossier `data/` (ils ne sont pas dans le dépôt à cause de leur taille).
 3. Ouvre le notebook `prospection_lorient.ipynb` et exécute toutes les cellules.
 
 Les gros fichiers SIRENE sont lus par morceaux : le notebook ne garde que les établissements actifs du bassin de vie de Lorient.
@@ -56,13 +56,33 @@ Fichiers produits dans `output/` : `prospects_lorient_scores.csv`, `synthese_eta
 
 - Les coordonnées de l'agence (`AGENCE_LAT`, `AGENCE_LON` dans le notebook) sont celles de la base de travail d'origine.
 - Le score est volontairement simple et transparent ; il ne tient pas compte du chiffre d'affaires, de l'effectif ni de la concurrence.
+- Les activités d'assurance (codes NAF 65 et 66, section K) ne sont pas exclues : certains établissements retenus sont des concurrents (courtiers, agents). Piste d'amélioration : les retirer.
+- Plusieurs établissements partagent la même adresse (domiciliations, immeubles de bureaux) : la qualité des adresses reste un point de vigilance.
 - Les distances sont à vol d'oiseau, pas en temps de trajet.
 - Les SIRET manquants de chiffres sont complétés par des zéros à gauche (cause fréquente de jointures ratées).
 
 ## Résultats
 
-À compléter après exécution sur les vrais fichiers : nombre d'établissements à chaque étape
-(`synthese_etapes.csv`), nombre de prospects prioritaires, carte.
+Exécution sur la base SIRENE du 8 décembre 2026, bassin de vie de Lorient (8 communes).
+Le notebook filtre les établissements actifs et le bassin de vie dès la lecture des fichiers : les trois premières lignes de `synthese_etapes.csv` sont donc identiques.
+
+| Étape | Nombre d'établissements |
+|---|---|
+| Actifs dans le bassin de vie de Lorient | 25 562 |
+| Avec coordonnées Lambert exploitables | 18 351 |
+| PME (ou catégorie vide) | 17 514 |
+| Secteurs ciblés (base finale de prospects) | 14 063 |
+
+Répartition du score total :
+
+| SCORE_Total | Établissements | Signification |
+|---|---|---|
+| 0 | 13 713 | à plus de 500 m de l'agence |
+| 1 | 212 | à moins de 500 m |
+| 2 | 138 | à moins de 500 m et entrepreneur individuel (**prioritaires**) |
+
+Soit 350 prospects à moins de 500 m de l'agence, dont 138 prioritaires.
+Pour comparaison, mon rapport initial (fichier de travail plus ancien) donnait 368 établissements à moins de 500 m, dont 144 prioritaires : l'ordre de grandeur est le même.
 
 ## Compétences mobilisées
 
